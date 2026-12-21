@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PokéRogue Mini</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <!-- 1. LAYAR JUDUL -->
+    <div id="screen-title" class="screen active">
+      <div class="title-bg">
+        <div class="title-overlay">
+          <h1 class="logo-text">Poké<span>Rogue</span></h1>
+          <p class="version-text">Mini v5.5 - Pokémon Info &amp; Trainer Profile</p>
+          <div class="menu-box">
+            <button class="menu-btn" onclick="goToStarter()">▶ New Game</button>
+            <button class="menu-btn" onclick="openTrainerModal()">👤 Nama Trainer</button>
+            <button class="menu-btn" onclick="openBgModal(false)">🗺️ Pilih Arena</button>
+          </div>
+          <p class="biome-badge-title">
+            OT: <span id="title-ot-label">Trainer</span> | Arena: <span id="title-bg-label">Plains</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. LAYAR PILIH KARAKTER TIM -->
+    <div id="screen-starter" class="screen">
+      <div class="starter-layout">
+        <div class="starter-detail">
+          <div class="dex-no" id="detail-dex">No. 0025</div>
+          <img id="detail-sprite" src="assets/pikachu/00.png" alt="Preview" class="sprite-preview-img" />
+          <h2 id="detail-name">Pikachu</h2>
+          <span id="detail-type" class="type-badge type-ELECTR">ELECTR</span>
+          <p id="detail-stat" class="stat-info">Ability: Static<br>Cost: 4 Pts</p>
+          <button class="action-btn info-mini-btn" onclick="openStarterSummary()">📋 Info Profil</button>
+        </div>
+
+        <div class="starter-party">
+          <h3>PARTY</h3>
+          <div class="party-slot" id="party-slot-0" onclick="removePartySlot(0)">?</div>
+          <div class="party-slot" id="party-slot-1" onclick="removePartySlot(1)">?</div>
+          <div class="party-slot" id="party-slot-2" onclick="removePartySlot(2)">?</div>
+          <div class="points-counter"><span id="used-points">0</span>/10</div>
+          <button class="action-btn secondary-btn" onclick="openBgModal(false)">🗺️ Arena</button>
+          <button id="btn-start-run" class="action-btn" onclick="openEnemySelect()">Pilih Lawan ▶</button>
+        </div>
+
+        <div class="starter-box">
+          <div class="box-title">Pilih Tim (Klik Kartu -> Lihat Info Profil)</div>
+          <div class="box-grid" id="starter-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL PILIH MUSUH SEBELUM BATTLE -->
+    <div id="enemy-select-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Pilih Musuh yang Ingin Dilawan:</h3>
+        <div class="enemy-select-grid" id="enemy-select-grid"></div>
+        <button class="action-btn" style="margin-top:10px;width:140px;" onclick="closeEnemySelect()">← Kembali</button>
+      </div>
+    </div>
+
+    <!-- 3. LAYAR PERTARUNGAN -->
+    <div id="screen-battle" class="screen">
+      <div class="battle-field" id="battle-field">
+        <div id="screen-flash" class="screen-flash"></div>
+
+        <div class="top-hud">
+          <div class="top-hud-biome"><span id="battle-bg-label">Plains</span> - <span id="wave-num">1</span></div>
+          <div class="top-hud-money">₽<span id="money-num">1,000</span></div>
+        </div>
+
+        <div id="enemy-hud-box" class="pr-hud pr-enemy-hud hud-hidden">
+          <div class="pr-hud-body">
+            <div class="pr-hud-top">
+              <span class="pr-name-wrap">
+                <span id="enemy-name">Wild Pokémon</span>
+                <span class="gender-m">♂</span>
+              </span>
+              <span class="pr-lv">Lv.<span id="enemy-lv">5</span></span>
+            </div>
+            <div class="pr-hp-row">
+              <span class="pr-hp-tag">HP</span>
+              <div class="pr-hp-track">
+                <div id="enemy-hp-bar" class="pr-hp-fill"></div>
+              </div>
+            </div>
+          </div>
+          <div class="pr-hud-side-badge">
+            <div id="enemy-caught-dot" class="caught-pokeball-icon" title="Status Tangkap"></div>
+          </div>
+        </div>
+
+        <div class="platform enemy-platform">
+          <img id="enemy-sprite" src="assets/enemy/00.png" alt="Enemy" class="pokemon-sprite-img" />
+          <img id="catch-ball-sprite" src="assets/ui/pokeball.png" alt="Ball" class="catch-ball-img hidden" />
+          <div id="catch-stars" class="catch-stars hidden">✦ ✦ ✦</div>
+          <img id="enemy-skill-fx" src="" alt="" class="skill-fx-img hidden" />
+        </div>
+
+        <div class="platform player-platform">
+          <img id="trainer-intro-sprite" src="assets/ui/trainer_back.png" alt="Trainer" class="trainer-sprite-img hidden" />
+          <img id="player-sprite" src="assets/pikachu/00.png" alt="Player" class="pokemon-sprite-img player-flip" />
+          <img id="player-skill-fx" src="" alt="" class="skill-fx-img hidden" />
+        </div>
+
+        <div id="player-hud-box" class="pr-hud pr-player-hud hud-hidden">
+          <div class="pr-type-emblem" id="player-type-emblem">⚡</div>
+          <div class="pr-hud-body">
+            <div class="pr-hud-top">
+              <span class="pr-name-wrap">
+                <span id="player-name">Pikachu</span>
+                <span class="gender-m">♂</span>
+              </span>
+              <span class="pr-lv">Lv.<span id="player-lv">5</span></span>
+            </div>
+            <div class="pr-hp-row">
+              <span class="pr-hp-tag">HP</span>
+              <div class="pr-hp-track">
+                <div id="player-hp-bar" class="pr-hp-fill"></div>
+              </div>
+            </div>
+            <div class="pr-hp-num" id="player-hp-text">35/35</div>
+            <div class="pr-exp-row">
+              <span class="pr-exp-tag">EXP</span>
+              <div class="pr-exp-track">
+                <div id="player-exp-bar" class="pr-exp-fill"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="battle-bottom">
+        <div class="dialog-box" id="battle-log">Memuat pertarungan...</div>
+
+        <div class="command-grid switch-prompt-grid hidden" id="menu-switch-prompt">
+          <button class="cursor-opt" onclick="answerSwitchPrompt(true)">▶ Yes</button>
+          <button class="cursor-opt" onclick="answerSwitchPrompt(false)">No</button>
+        </div>
+
+        <div class="command-grid hidden" id="menu-main">
+          <button onclick="showMoves()">▶ Fight</button>
+          <button onclick="throwBall()">Ball</button>
+          <button onclick="openPartyModal(false)">Pokémon</button>
+          <button onclick="openEnemySelectInBattle()">Lawan</button>
+          <button onclick="openBgModal(true)" style="grid-column: span 2;">🗺️ Ganti Background Arena</button>
+        </div>
+
+        <div class="command-grid hidden" id="menu-moves">
+          <button id="move-btn-0" onclick="useMove(0)">Move 1</button>
+          <button id="move-btn-1" onclick="useMove(1)">Move 2</button>
+          <button id="move-btn-2" onclick="useMove(2)">Move 3</button>
+          <button onclick="backToMain()">← Kembali</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================================
+         4. MODAL POKÉMON INFO «STATUS» KHAS POKÉROGUE
+         ========================================================== -->
+    <div id="pokemon-info-modal" class="modal hidden">
+      <div class="pk-summary-window">
+        <div class="pk-summary-header">
+          <div class="pk-summary-title">
+            Pokémon Info <span class="pk-tab-arrows">«</span><span id="summary-tab-name">STATUS</span><span class="pk-tab-arrows">»</span>
+          </div>
+          <div class="pk-tab-switch">
+            <button id="tab-btn-status" class="pk-tab-btn active" onclick="switchSummaryTab('STATUS')">PROFILE</button>
+            <button id="tab-btn-stats" class="pk-tab-btn" onclick="switchSummaryTab('STATS &amp; MOVES')">STATS &amp; MOVES</button>
+            <button class="pk-close-x" onclick="closePokemonSummary()">✕</button>
+          </div>
+        </div>
+
+        <div class="pk-summary-body">
+          <!-- PANEL KIRI -->
+          <div class="pk-left-pane">
+            <div class="pk-dex-ribbon">No<span id="sum-dex">0025</span></div>
+            <div class="pk-candy-row">
+              <img src="assets/ui/candy.png" alt="Candy" class="pk-candy-icon" />
+              <span>x<span id="sum-candy">0</span></span>
+            </div>
+            <div class="pk-sprite-stage">
+              <img id="sum-sprite" src="assets/pikachu/00.png" alt="Sprite" class="pk-summary-sprite" />
+            </div>
+            <div class="pk-name-bar"><span id="sum-name">Pikachu</span></div>
+            <div class="pk-level-bar">
+              <img src="assets/ui/pokeball.png" alt="Ball" class="pk-mini-ball" />
+              <span class="pk-lv-text">Lv.<span id="sum-lv">5</span></span>
+              <span class="pk-gender-icon">♂</span>
+            </div>
+          </div>
+
+          <!-- PANEL KANAN: PROFILE -->
+          <div class="pk-right-pane" id="sum-pane-status">
+            <div class="pk-section-tag">PROFILE</div>
+            <div class="pk-profile-card">
+              <div class="pk-ot-row">
+                <span><span class="pk-label-grey">OT/Trainer</span> <span class="pk-ot-name" id="sum-ot">Trainer</span></span>
+                <button class="pk-edit-ot-btn" onclick="openTrainerModal()">✏️</button>
+              </div>
+              <div><span class="pk-label-grey">ID No.</span><span id="sum-id-no">00000</span></div>
+              <div class="pk-type-row">
+                <span class="pk-label-grey">Type/</span>
+                <span id="sum-type-badge" class="type-badge type-ELECTR">ELECTR</span>
+              </div>
+            </div>
+
+            <div class="pk-section-tag">ABILITY</div>
+            <div class="pk-ability-card">
+              <div class="pk-ability-title" id="sum-ability-name">Static</div>
+              <div class="pk-ability-desc" id="sum-ability-desc">Contact with the Pokémon may cause paralysis.</div>
+            </div>
+
+            <div class="pk-section-tag">TRAINER MEMO</div>
+            <div class="pk-memo-card">
+              <div><span class="pk-nature-red" id="sum-nature">Hardy</span> nature,</div>
+              <div>apparently met at Lv.<span id="sum-met-lv">5</span>,</div>
+              <div class="pk-loc-red" id="sum-met-loc">Somewhere you can't remember.</div>
+            </div>
+          </div>
+
+          <!-- PANEL KANAN: STATS & MOVES -->
+          <div class="pk-right-pane hidden" id="sum-pane-stats">
+            <div class="pk-section-tag">BATTLE STATS</div>
+            <div class="pk-profile-card" id="sum-stats-box">
+              <div>HP: 35 / 35</div>
+              <div>Attack: 14</div>
+              <div>EXP: 0 / 50</div>
+            </div>
+            <div class="pk-section-tag">KNOWN MOVES</div>
+            <div class="pk-profile-card" id="sum-moves-box">
+              <div>• Thunder Shock (ELECTR - Pow 40)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL NAMA TRAINER (OT) -->
+    <div id="trainer-name-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Buat Nama Profil Trainer (OT)</h3>
+        <p style="margin: 8px 0; font-size: 0.85rem;">Nama ini akan tampil di kartu Pokémon Info (OT) milikmu.</p>
+        <input type="text" id="input-trainer-name" class="trainer-input" maxlength="12" placeholder="Nama Trainer" />
+        <div style="display: flex; gap: 10px; justify-content: center; margin-top: 12px;">
+          <button class="action-btn" style="width: 120px;" onclick="saveTrainerName()">Simpan</button>
+          <button class="action-btn" style="width: 120px; background: #d62828;" onclick="closeTrainerModal()">Batal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL PILIH BACKGROUND ARENA (BIOME) -->
+    <div id="bg-select-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Pilih Background Arena (Biome):</h3>
+        <div class="bg-select-grid" id="bg-select-grid"></div>
+        <button class="action-btn" style="margin-top:10px;width:140px;" onclick="closeBgModal()">Tutup</button>
+      </div>
+    </div>
+
+    <!-- MODAL TIM POKÉMON DI TENGAH BATTLE -->
+    <div id="party-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Tim Pokémon Kamu:</h3>
+        <div class="party-switch-list" id="party-switch-list"></div>
+        <button id="btn-close-party" class="action-btn" style="margin-top:10px;width:140px;" onclick="closePartyModal()">Tutup</button>
+      </div>
+    </div>
+
+    <!-- MODAL GANTI MUSUH SAAT BATTLE -->
+    <div id="battle-enemy-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Pilih Lawan Berikutnya:</h3>
+        <div class="enemy-select-grid" id="battle-enemy-grid"></div>
+        <button class="action-btn" style="margin-top:10px;width:140px;background:#d62828;" onclick="closeEnemySelectInBattle()">Batal</button>
+      </div>
+    </div>
+
+    <!-- MODAL HADIAH AKHIR WAVE -->
+    <div id="reward-modal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Wave Selesai! Pilih Hadiah:</h3>
+        <div class="reward-cards">
+          <button class="reward-card" onclick="pickReward('potion')">🧪 Potion<br><small>Pulihkan 20 HP Tim</small></button>
+          <button class="reward-card" onclick="pickReward('rarecandy')">🍬 Rare Candy<br><small>Naik 1 Level</small></button>
+          <button class="reward-card" onclick="pickReward('protein')">💪 Protein<br><small>+2 Attack Permanen</small></button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="game.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+
+<div id="evolution-modal" class="modal hidden">
+  <div class="evo-screen-box">
+    <div class="evo-stage">
+      <div id="evo-aura-glow" class="evo-aura-glow"></div>
+      <img id="evo-sprite-img" class="evo-sprite" src="" alt="Evolving Pokémon">
+    </div>
+    <div id="evo-dialog-box" class="evo-dialog-box">What? Pokémon is evolving!</div>
+  </div>
+</div>
+
+</body>
+</html>
